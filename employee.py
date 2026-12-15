@@ -150,3 +150,44 @@ def add_employee():
 
     finally:
         conn.close()
+
+
+# Function to view all employees
+def view_employees():
+
+    print("\n========== EMPLOYEE RECORDS ==========")
+
+    conn = connect_db()
+    cursor = conn.cursor()
+
+    try:
+        cursor.execute("SELECT * FROM employees")
+
+        employees = cursor.fetchall()
+
+        if not employees:
+            print("\nNo employee records found.")
+            return
+
+        for employee in employees:
+
+            print("\n----------------------------------------")
+            print("Employee ID:", employee[0])
+            print("Name:", employee[1])
+            print("Age:", employee[2])
+            print("Gender:", employee[3])
+            print("Email:", employee[4])
+            print("Phone:", employee[5])
+            print("Department:", employee[6])
+            print("Designation:", employee[7])
+            print("Salary:", employee[8])
+            print("Joining Date:", employee[9])
+
+        print("\n----------------------------------------")
+
+    except sqlite3.Error as error:
+        print("Database error:", error)
+
+    finally:
+        conn.close()
+
