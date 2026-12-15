@@ -1,3 +1,6 @@
-# No external dependencies required.
-# Uses Python standard library modules:
-# sqlite3, re, datetime, unittest
+# Employee Management System
+# Python standard library only
+# sqlite3
+# re
+# datetime
+# unittest

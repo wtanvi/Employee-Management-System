@@ -191,3 +191,242 @@ def view_employees():
     finally:
         conn.close()
 
+
+# Function to update employee details
+def update_employee():
+
+    print("\n========== UPDATE EMPLOYEE ==========")
+
+    try:
+        employee_id = int(input("Enter Employee ID to update: "))
+
+        if employee_id <= 0:
+            print("Please enter a valid Employee ID.")
+            return
+
+    except ValueError:
+        print("Employee ID must be a number.")
+        return
+
+    conn = connect_db()
+    cursor = conn.cursor()
+
+    try:
+        cursor.execute(
+            "SELECT * FROM employees WHERE id = ?",
+            (employee_id,)
+        )
+
+        employee = cursor.fetchone()
+
+        if not employee:
+            print("Employee not found.")
+            return
+
+        print("\nEnter updated employee details:")
+
+        name = get_valid_name()
+        age = get_valid_age()
+
+        gender = input("Enter gender: ").strip()
+        while not gender:
+            print("Gender cannot be empty.")
+            gender = input("Enter gender: ").strip()
+
+        email = get_valid_email()
+        phone = get_valid_phone()
+
+        department = input("Enter department: ").strip()
+        while not department:
+            print("Department cannot be empty.")
+            department = input("Enter department: ").strip()
+
+        designation = input("Enter designation: ").strip()
+        while not designation:
+            print("Designation cannot be empty.")
+            designation = input("Enter designation: ").strip()
+
+        salary = get_valid_salary()
+        joining_date = get_valid_joining_date()
+
+        cursor.execute("""
+            UPDATE employees
+            SET name = ?, age = ?, gender = ?, email = ?,
+                phone = ?, department = ?, designation = ?,
+                salary = ?, joining_date = ?
+            WHERE id = ?
+        """, (
+            name, age, gender, email, phone,
+            department, designation, salary,
+            joining_date, employee_id
+        ))
+
+        conn.commit()
+
+        print("\nEmployee updated successfully!")
+
+    except sqlite3.IntegrityError:
+        print("Error: This email address already belongs to another employee.")
+
+    except sqlite3.Error as error:
+        print("Database error:", error)
+
+    finally:
+        conn.close()
+
+
+# Function to delete employee
+def delete_employee():
+
+    print("\n========== DELETE EMPLOYEE ==========")
+
+    try:
+        employee_id = int(input("Enter Employee ID to delete: "))
+
+        if employee_id <= 0:
+            print("Please enter a valid Employee ID.")
+            return
+
+    except ValueError:
+        print("Employee ID must be a number.")
+        return
+
+    conn = connect_db()
+    cursor = conn.cursor()
+
+    try:
+        cursor.execute(
+            "SELECT name FROM employees WHERE id = ?",
+            (employee_id,)
+        )
+
+        employee = cursor.fetchone()
+
+        if not employee:
+            print("Employee not found.")
+            return
+
+        print("Employee Name:", employee[0])
+
+        confirmation = input(
+            "Are you sure you want to delete this employee? (yes/no): "
+        ).strip().lower()
+
+        if confirmation == "yes":
+
+            cursor.execute(
+                "DELETE FROM employees WHERE id = ?",
+                (employee_id,)
+            )
+
+            conn.commit()
+
+            print("Employee deleted successfully!")
+
+        else:
+            print("Deletion cancelled.")
+
+    except sqlite3.Error as error:
+        print("Database error:", error)
+
+    finally:
+        conn.close()
+
+
+# Function to search employees by department
+def search_by_department():
+
+    print("\n========== SEARCH BY DEPARTMENT ==========")
+
+    department = input("Enter department name: ").strip()
+
+    if not department:
+        print("Department name cannot be empty.")
+        return
+
+    conn = connect_db()
+    cursor = conn.cursor()
+
+    try:
+        cursor.execute(
+            "SELECT * FROM employees WHERE LOWER(department) = LOWER(?)",
+            (department,)
+        )
+
+        employees = cursor.fetchall()
+
+        if not employees:
+            print("No employees found in this department.")
+            return
+
+        print("\nEmployees in", department, "department:")
+
+        for employee in employees:
+            print("\n--------------------------------")
+            print("Employee ID:", employee[0])
+            print("Name:", employee[1])
+            print("Age:", employee[2])
+            print("Gender:", employee[3])
+            print("Email:", employee[4])
+            print("Phone:", employee[5])
+            print("Department:", employee[6])
+            print("Designation:", employee[7])
+            print("Salary:", employee[8])
+            print("Joining Date:", employee[9])
+
+    except sqlite3.Error as error:
+        print("Database error:", error)
+
+    finally:
+        conn.close()
+
+
+# Function to search employee by ID
+def search_employee():
+
+    print("\n========== SEARCH EMPLOYEE ==========")
+
+    try:
+        employee_id = int(input("Enter Employee ID: "))
+
+        if employee_id <= 0:
+            print("Please enter a valid Employee ID.")
+            return
+
+    except ValueError:
+        print("Employee ID must be a number.")
+        return
+
+    conn = connect_db()
+    cursor = conn.cursor()
+
+    try:
+        cursor.execute(
+            "SELECT * FROM employees WHERE id = ?",
+            (employee_id,)
+        )
+
+        employee = cursor.fetchone()
+
+        if employee:
+            print("\nEmployee found successfully!")
+            print("Employee ID:", employee[0])
+            print("Name:", employee[1])
+            print("Age:", employee[2])
+            print("Gender:", employee[3])
+            print("Email:", employee[4])
+            print("Phone:", employee[5])
+            print("Department:", employee[6])
+            print("Designation:", employee[7])
+            print("Salary:", employee[8])
+            print("Joining Date:", employee[9])
+
+        else:
+            print("\nEmployee not found.")
+
+    except sqlite3.Error as error:
+        print("Database error:", error)
+
+    finally:
+        conn.close()
+
